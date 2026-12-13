@@ -1,0 +1,7 @@
+.DS_Store
+.env
+.env.*
+*.log
+__pycache__/
+# your inbox data and settings stay on this Mac
+work/

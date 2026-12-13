@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gmail Mitra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#ffffff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e6e4df;
+  --accent:#1f6f5c; --accent-ink:#fff; --soft:#eef5f2;
+  --urgent:#c0392b; --reply:#d97706; --fyi:#2563eb; --updates:#64748b; --news:#7c3aed; --promo:#db2777;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#141416; --panel:#1d1d20; --ink:#ececee; --muted:#9a9aa2; --line:#2c2c31; --soft:#1c2a26; --accent:#3aa58a}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}
+header h1 span{color:var(--accent)}
+header .sp{flex:1}
+button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.wrap{display:grid;grid-template-columns:230px 1fr;gap:0;min-height:calc(100vh - 62px)}
+aside{border-right:1px solid var(--line);padding:16px 12px;background:var(--panel)}
+aside .cat{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--ink)}
+aside .cat:hover{background:var(--soft)}
+aside .cat.on{background:var(--soft);font-weight:600}
+aside .dot{width:9px;height:9px;border-radius:50%}
+aside .n{margin-left:auto;color:var(--muted);font-size:13px}
+aside .hint{color:var(--muted);font-size:12.5px;padding:14px 10px;line-height:1.45}
+main{padding:20px 26px;max-width:980px;min-width:0}
+.row{min-width:0}
+.status{display:none;align-items:center;gap:12px;background:var(--soft);border:1px solid var(--line);padding:12px 16px;border-radius:12px;margin-bottom:16px}
+.status.on{display:flex}
+.spin{width:18px;height:18px;border:2.5px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 0.8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.bar{flex:1;height:6px;background:var(--line);border-radius:4px;overflow:hidden;max-width:240px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+.err{background:#fdecea;color:#8a1c12;border-color:#f5c2bc}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+.card.done{opacity:.55}
+.row{display:flex;gap:10px;align-items:baseline;cursor:pointer}
+.chip{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:20px;color:#fff;white-space:nowrap}
+.from{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.subj{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.date{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.sum{margin:6px 0 0;font-size:14.5px}
+.meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+.warn{color:var(--urgent);font-weight:600}
+.body{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.card.open .body{display:block}
+textarea{width:100%;min-height:170px;font:14.5px/1.55 Inter,system-ui,sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.acts .sm{padding:6px 11px;font-size:13.5px}
+.acts input{flex:1;min-width:160px;font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.ok{color:var(--accent);font-size:13.5px;font-weight:600}
+.empty{text-align:center;color:var(--muted);padding:60px 20px}
+.empty h2{color:var(--ink);font-size:22px;margin:0 0 6px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);width:min(520px,92vw);padding:22px}
+dialog label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+dialog input,dialog textarea,dialog select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+dialog textarea{min-height:70px}
+@media (max-width:760px){.wrap{grid-template-columns:1fr} aside{display:flex;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)} aside .hint{display:none} aside .cat{white-space:nowrap} main{padding:14px 16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>✉️ Gmail <span>Mitra</span></h1>
+  <div class="sp"></div>
+  <button id="labelBtn" title="Adds Mitra/… labels to these emails in Gmail">Apply labels in Gmail</button>
+  <button id="setBtn">Settings</button>
+  <button id="goBtn" class="primary">Sort my inbox</button>
+</header>
+<div class="wrap">
+  <aside id="cats"></aside>
+  <main>
+    <div class="status" id="status"><div class="spin"></div><span id="stage">Working…</span><div class="bar"><i id="barI"></i></div></div>
+    <div id="list"></div>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <h3 style="margin:0">Settings</h3>
+  <label>Your name</label><input id="s_name">
+  <label>Sign-off</label><textarea id="s_signoff"></textarea>
+  <label>Reply tone</label><input id="s_tone">
+  <label>Reply language</label>
+  <select id="s_language"><option>Same language as the email</option><option>English</option><option>Bengali</option><option>Hindi</option></select>
+  <label>Which emails (Gmail search)</label><input id="s_query" placeholder="in:inbox newer_than:7d">
+  <label>How many emails per sort</label>
+  <select id="s_count"><option>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select>
+  <label>Claude model</label>
+  <select id="s_model"><option value="claude-sonnet-5-5">Sonnet (fast, recommended)</option><option value="claude-opus-5-5">Opus (best writing, slower)</option><option value="claude-haiku-5-5">Haiku (fastest)</option></select>
+  <div class="acts" style="justify-content:flex-end;margin-top:18px"><button id="sCancel">Cancel</button><button class="primary" id="sSave">Save</button></div>
+</dialog>
+
+<script>
+const COLORS={"Urgent":"var(--urgent)","Reply needed":"var(--reply)","FYI":"var(--fyi)","Updates":"var(--updates)","Newsletters":"var(--news)","Promotions":"var(--promo)"};
+let S={}, emails=[], filter="All", busy=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtDate=s=>{const d=new Date(s);if(isNaN(d))return s;const t=new Date();
+  return d.toDateString()===t.toDateString()?d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):d.toLocaleDateString([], {day:"numeric",month:"short"});};
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})}).then(r=>r.json());
+
+async function waitJob(job,onTick){
+  while(true){
+    const j=await fetch("/api/job/"+job.id).then(r=>r.json());
+    onTick&&onTick(j);
+    if(!j.running){ if(j.error) throw new Error(j.error); return j.result; }
+    await new Promise(r=>setTimeout(r,1200));
+  }
+}
+function showStatus(on,text,frac,isErr){
+  const st=$("status"); st.classList.toggle("on",on); st.classList.toggle("err",!!isErr);
+  st.querySelector(".spin").style.display=isErr?"none":"";
+  if(text) $("stage").textContent=text;
+  $("barI").parentElement.style.display=frac==null?"none":"";
+  if(frac!=null) $("barI").style.width=Math.min(100,frac*100)+"%";
+}
+
+function renderCats(){
+  const counts={All:emails.length}; emails.forEach(e=>counts[e.category]=(counts[e.category]||0)+1);
+  const names=["All",...Object.keys(COLORS)];
+  $("cats").innerHTML=names.map(n=>`<div class="cat ${filter===n?"on":""}" data-c="${n}">
+     <span class="dot" style="background:${COLORS[n]||"var(--accent)"}"></span>${n}<span class="n">${counts[n]||0}</span></div>`).join("")+
+    `<div class="hint">Claude reads your newest emails, sorts them and writes replies for the ones that need an answer.<br><br>Nothing is ever sent. "Save to Gmail Drafts" puts the reply in your Drafts folder — you review and press Send in Gmail.</div>`;
+  $("cats").querySelectorAll(".cat").forEach(el=>el.onclick=()=>{filter=el.dataset.c;render();});
+}
+
+function render(){
+  renderCats();
+  const list=emails.filter(e=>filter==="All"||e.category===filter);
+  if(!emails.length){
+    $("list").innerHTML=`<div class="empty"><h2>Your inbox, sorted.</h2>Press <b>Sort my inbox</b>. Claude will read your latest ${esc(S.count)} emails<br>(${esc(S.query)}), sort them and draft your replies. Takes about a minute.</div>`;
+    return;
+  }
+  $("list").innerHTML=list.map(e=>{
+    const i=emails.indexOf(e);
+    return `<div class="card ${e.done?"done":""}" id="c${i}">
+      <div class="row" data-i="${i}">
+        <span class="chip" style="background:${COLORS[e.category]}">${esc(e.category)}</span>
+        <span class="from">${esc(e.from)}</span><span class="subj">${esc(e.subject)}</span><span class="date">${esc(fmtDate(e.date))}</span>
+      </div>
+      <p class="sum">${esc(e.summary)}</p>
+      <div class="meta">
+        ${e.action?`<span>To do: <b>${esc(e.action)}</b></span>`:""}
+        ${e.deadline?`<span>By: <b>${esc(e.deadline)}</b></span>`:""}
+        ${e.suspicious?`<span class="warn">⚠ Looks suspicious — be careful</span>`:""}
+        ${e.draft?`<span>✏️ Reply drafted</span>`:""}
+        ${e.savedDraftUrl?`<span class="ok">✓ In Gmail Drafts</span>`:""}
+      </div>
+      <div class="body">
+        <textarea id="t${i}" placeholder="No reply drafted. Type one, or press Write a reply.">${esc(e.draft)}</textarea>
+        <div class="acts">
+          <button class="sm primary" data-a="save" data-i="${i}">Save to Gmail Drafts</button>
+          <button class="sm" data-a="rw" data-x="${e.draft?"Make it shorter":"Write a reply"}" data-i="${i}">${e.draft?"Shorter":"Write a reply"}</button>
+          <button class="sm" data-a="rw" data-x="Make it more formal" data-i="${i}">More formal</button>
+          <button class="sm" data-a="rw" data-x="Politely decline" data-i="${i}">Decline politely</button>
+          <input id="x${i}" placeholder="Or tell Claude: e.g. say I will come on Monday">
+          <button class="sm" data-a="rwc" data-i="${i}">Rewrite</button>
+        </div>
+        <div class="acts">
+          <button class="sm" data-a="copy" data-i="${i}">Copy</button>
+          <button class="sm" data-a="open" data-i="${i}">Open in Gmail</button>
+          ${e.savedDraftUrl?`<button class="sm" data-a="draft" data-i="${i}">Open saved draft</button>`:""}
+          <button class="sm" data-a="done" data-i="${i}">${e.done?"Mark not done":"Mark done"}</button>
+          <span class="ok" id="m${i}"></span>
+        </div>
+      </div></div>`;}).join("");
+  $("list").querySelectorAll(".row").forEach(r=>r.onclick=()=>$("c"+r.dataset.i).classList.toggle("open"));
+  $("list").querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a,+b.dataset.i,b));
+  $("list").querySelectorAll("textarea").forEach(t=>t.onchange=()=>{const i=+t.id.slice(1);emails[i].draft=t.value;post("/api/update-last",{threadId:emails[i].threadId,draft:t.value});});
+}
+
+async function act(a,i,btn){
+  const e=emails[i], msg=$("m"+i), t=$("t"+i);
+  const keepOpen=()=>{render();$("c"+i).classList.add("open");};
+  if(a==="copy"){await navigator.clipboard.writeText(t.value);msg.textContent="Copied";return;}
+  if(a==="open"){window.open(e.viewUrl||"https://mail.google.com","_blank");return;}
+  if(a==="draft"){window.open(e.savedDraftUrl,"_blank");return;}
+  if(a==="done"){e.done=!e.done;post("/api/update-last",{threadId:e.threadId,done:e.done});render();return;}
+  if(busy) return;
+  busy=true; btn.disabled=true;
+  try{
+    if(a==="save"){
+      if(!t.value.trim()) throw new Error("Write a reply first.");
+      msg.textContent="Saving to Gmail Drafts…";
+      const subj=/^re:/i.test(e.subject)?e.subject:"Re: "+e.subject;
+      const job=await post("/api/save-draft",{to:e.fromEmail,subject:subj,draft:t.value,messageId:e.lastMessageId,threadId:e.threadId});
+      const r=await waitJob(job);
+      e.draft=t.value; e.savedDraftUrl=r.viewUrl||"https://mail.google.com/mail/#drafts";
+      post("/api/update-last",{threadId:e.threadId,draft:e.draft,savedDraftUrl:e.savedDraftUrl});
+      keepOpen(); $("m"+i).textContent="✓ Saved in Gmail Drafts — open Gmail to send";
+    } else {
+      const instruction=a==="rwc"?($("x"+i).value.trim()||"Improve it"):btn.dataset.x;
+      msg.textContent="Claude is writing…";
+      const job=await post("/api/redraft",{threadId:e.threadId,draft:t.value,instruction});
+      const r=await waitJob(job);
+      e.draft=r.draft; post("/api/update-last",{threadId:e.threadId,draft:e.draft});
+      keepOpen(); $("m"+i).textContent="✓ New version";
+    }
+  }catch(err){ msg.textContent="⚠ "+err.message; }
+  busy=false; btn.disabled=false;
+}
+
+async function sortInbox(){
+  if(busy) return; busy=true; $("goBtn").disabled=true;
+  showStatus(true,"Starting Claude…",0);
+  try{
+    const job=await post("/api/triage");
+    const t0=Date.now();
+    const r=await waitJob(job,j=>{
+      const secs=Math.round((Date.now()-t0)/1000);
+      const reading=j.done?` ${j.done}/${j.total}`:"";
+      const writing=j.total&&j.done>=j.total?"Sorting and writing replies…":j.stage+reading;
+      showStatus(true,`${writing}  (${secs}s)`,j.total?Math.min(.95,j.done/j.total*.7+(j.done>=j.total?.2:0)):0);
+    });
+    emails=r.emails; filter="All"; showStatus(false); render();
+  }catch(err){ showStatus(true,"⚠ "+err.message,null,true); }
+  busy=false; $("goBtn").disabled=false;
+}
+
+async function applyLabels(){
+  if(busy||!emails.length) return;
+  if(!confirm(`Add "Mitra/…" labels to these ${emails.length} emails in Gmail? (Nothing is moved or deleted.)`)) return;
+  busy=true; showStatus(true,"Labelling in Gmail…",null);
+  try{
+    const r=await waitJob(await post("/api/label",{items:emails.map(e=>({threadId:e.threadId,category:e.category}))}),j=>showStatus(true,j.stage,null));
+    showStatus(true,`✓ Labelled ${r.labelled} emails — see the Mitra labels in Gmail's left bar.`,null);
+    setTimeout(()=>showStatus(false),5000);
+  }catch(err){ showStatus(true,"⚠ "+err.message,null,true); }
+  busy=false;
+}
+
+const FIELDS=["name","signoff","tone","language","query","count","model"];
+$("setBtn").onclick=()=>{FIELDS.forEach(f=>$("s_"+f).value=S[f]);$("dlg").showModal();};
+$("sCancel").onclick=()=>$("dlg").close();
+$("sSave").onclick=async()=>{const b={};FIELDS.forEach(f=>b[f]=$("s_"+f).value);b.count=+b.count;S=await post("/api/settings",b);$("dlg").close();render();};
+$("goBtn").onclick=sortInbox;
+$("labelBtn").onclick=applyLabels;
+
+fetch("/api/state").then(r=>r.json()).then(st=>{
+  S=st.settings; emails=(st.last&&st.last.emails)||[];
+  if(!st.claude) showStatus(true,"⚠ Claude Code is not installed or not signed in.",null,true);
+  render();
+});
+</script>
+</body>
+</html>
